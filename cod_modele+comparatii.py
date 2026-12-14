@@ -6,9 +6,9 @@ import torch.nn as nn
 np.random.seed(42)
 torch.manual_seed(42)
 
-K = 3  # Anca: fereastra de context (câți biți ține minte modelul)
+K = 3 
 lungime_sir = 40
-sir_biti = [0, 0, 0]  #Anca: pornim cu [0, 0, 0]
+sir_biti = [0, 0, 0] 
 
 for i in range(lungime_sir - 3):
     bit_1, bit_2, bit_3 = sir_biti[-3], sir_biti[-2], sir_biti[-1]
@@ -35,7 +35,7 @@ for i in range(1, len(sir_biti)):
     date_intrare.append(fereastra)
     raspunsuri_corecte.append(sir_biti[i])
 
-#Anca: Transformăm listele în formatul pe care îl înțelege PyTorch (tensori)
+#Anca: transformam listele in formatul pe care il intelege PyTorch(tensori)
 X = torch.tensor(date_intrare, dtype=torch.long)
 Y = torch.tensor(raspunsuri_corecte, dtype=torch.long)
 
@@ -47,7 +47,7 @@ for i in range(len(date_intrare)):
     raspuns = raspunsuri_corecte[i]
 
     if cheie not in numaratoare:
-        numaratoare[cheie] = [0.001, 0.001]  # Anca: punem un număr mic ca să evităm împărțirea la 0
+        numaratoare[cheie] = [0.001, 0.001]  # Anca: punem un numar mic ca sa evitam impartirea la 0
 
     numaratoare[cheie][raspuns] = numaratoare[cheie][raspuns] + 1
 
@@ -56,9 +56,9 @@ for i in range(len(date_intrare)):
 class SimpleMLP(nn.Module):
     def __init__(self):
         super().__init__()
-        self.embedding = nn.Embedding(num_embeddings=3, embedding_dim=8) #Anca: transforma fiecare numar in vector de cate 8, la inceput aleator
+        self.embedding = nn.Embedding(num_embeddings=3, embedding_dim=8) #Anca: transforma fiecare numar in vector de cate 8, la inceput aleatoriu
         self.strat1 = nn.Linear(24, 16) #Anca:din cele 24 de casute, se comprima la 16
-        self.activare = nn.ReLU() #Anca:numerele negative se transforma in 0, iar cele pozitive ramana la fel, pentru a se respecta regula de paritate
+        self.activare = nn.ReLU() #Anca:numerele negative se transforma in 0, iar cele pozitive raman la fel, pentru a se respecta regula de paritate
         self.strat2 = nn.Linear(16, 2) #Anca:se formeaza 2 iesiri, una pentru 0, iar cealalta pentru 1
 
     def forward(self, x):
@@ -75,7 +75,7 @@ class AttentionOnlyGPT(nn.Module):
     def __init__(self):
         super().__init__()
         self.embedding = nn.Embedding(3, 8) # Maria: pentru fiecare bit se face vectorul de embedding
-        self.pozitie = nn.Embedding(3, 8)  #Anca: ca să știe cine e pe locul 1, 2 și 3
+        self.pozitie = nn.Embedding(3, 8)  #Anca: ca sa stie ordinea corecta
         self.attention = nn.MultiheadAttention(embed_dim=8, num_heads=1, batch_first=True)
         # Maria: un singur capat de atentie
         # Maria: batch_first spune: mai intai batch-ul, adica 199 in cazul nostru ( apoi lungimea (3) si nr de trasaturi pt fiecare bit (8))
@@ -254,7 +254,7 @@ def calculeaza_eroarea_medie(model):
     eroare_totala = 0.0
     for s in stari_3:
         prob_reala_1 = float(sum(s) % 2)  #Anca si Maria: se calculeaza probabilitatea reala
-        _, prob_model_1 = obtine_probabilitati(model, s) #vedem catat probabilitate a acordat bitului 1
+        _, prob_model_1 = obtine_probabilitati(model, s) #vedem cata probabilitate a acordat bitului 1
         eroare_totala += abs(prob_model_1 - prob_reala_1) #calculam eroarea medie (dTV)
     return eroare_totala / 8.0
 
